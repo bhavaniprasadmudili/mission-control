@@ -51,17 +51,16 @@ template), paste a WhatsApp message, import .ics, enable notifications, test pus
 ## 4. Deploy (website + app)
 **A. Database**: already Neon. Use the rotated `DATABASE_URL`.
 
-**B. Backend → Render** (or Railway/Fly.io)
+**B. Backend → Render Free**
 1. Push repo to a **private** GitHub repo (`.env` is ignored).
-2. Render → New → Blueprint → pick repo (uses `render.yaml`), or New Web Service with root dir `backend`.
-3. Set env vars in the dashboard: `DATABASE_URL`, `SECRET_KEY`, `CRON_TOKEN`, `LLM_API_KEY`, `VAPID_*`,
-   `CORS_ORIGINS=https://<your-frontend-domain>`.
+2. Render → New → Blueprint → pick repo (uses `render.yaml`). It specifies the Free instance, Ohio region, and `backend` root directory. Do not select a paid instance.
+3. Set `DATABASE_URL` (rotated Neon URL), `SECRET_KEY`, `CRON_TOKEN`, and fresh `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` values. Set `VAPID_SUBJECT=mailto:<your-email>`, `DEFAULT_TIMEZONE=Asia/Kolkata`, `MAX_UPLOAD_MB=10`, and `CORS_ORIGINS` to the exact frontend origin (HTTPS, no trailing slash). Leave `LLM_API_KEY` and `GROQ_API_KEY` unset; template missions remain available.
 4. Create your user once: Render Shell (or locally with the production `DATABASE_URL`): `python -m app.cli create-user you@example.com`.
 5. Check `https://<api>/api/health`.
 
 **C. Scheduler (needed for push)**: free tiers sleep, so use an external cron (e.g. cron-job.org):
 `POST https://<api>/api/cron/tick` every 5 minutes with header `X-Cron-Token: <CRON_TOKEN>`.
-This also keeps the free server awake. Check each provider's current free-tier limits before relying on them.
+This also keeps the free server awake. Free-tier limits may change; verify them before relying on continuous availability.
 
 **D. Frontend → Vercel / Netlify / Cloudflare Pages**
 Root dir `frontend`, build `npm run build`, output `dist`, env `VITE_API_URL=https://<api>`.

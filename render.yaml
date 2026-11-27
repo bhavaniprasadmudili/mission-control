@@ -2,6 +2,8 @@ services:
   - type: web
     name: mission-control-api
     runtime: python
+    plan: free
+    region: ohio
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
@@ -17,10 +19,6 @@ services:
         sync: false
       - key: CRON_TOKEN
         sync: false
-      - key: LLM_API_KEY
-        sync: false
-      - key: GROQ_API_KEY
-        sync: false
       - key: VAPID_PUBLIC_KEY
         sync: false
       - key: VAPID_PRIVATE_KEY
@@ -29,5 +27,7 @@ services:
         value: mailto:you@example.com
       - key: MAX_UPLOAD_MB
         value: "10"
+      - key: DEFAULT_TIMEZONE
+        value: Asia/Kolkata
       - key: LLM_PROVIDERS
-        value: gemini,groq
+        value: gemini
