@@ -1,22 +1,30 @@
+import { useState } from "react";
 import { api } from "../api";
 import { PRIORITY, classify, isOverdue } from "../lib";
 import HoldButton from "./HoldButton";
 
 export default function MissionCard({ task, onChange, onError }) {
+  const [busy, setBusy] = useState(false);
   const done = task.status === "done";
+  const skipped = task.status === "skipped";
+  const closed = done || skipped;
   const run = (fn) => async () => {
+    if (busy) return;
+    setBusy(true);
     try {
       await fn(task.id);
-      onChange();
+      await onChange();
     } catch (e) {
       onError(e.message);
+    } finally {
+      setBusy(false);
     }
   };
   return (
-    <article className={`card ${done ? "done" : ""} ${isOverdue(task) ? "overdue" : ""}`}>
+    <article className={`card ${done ? "done" : ""} ${skipped ? "skipped" : ""} ${isOverdue(task) ? "overdue" : ""}`}>
       <i className="br tl" /><i className="br tr" /><i className="br bl" /><i className="br brr" />
       <div className="card-top">
-        <span>{done ? "✔ MISSION ACCOMPLISHED" : isOverdue(task) ? "▲ OVERDUE — RESCHEDULE" : "▸ NEW MISSION"}</span>
+        <span>{done ? "✔ MISSION ACCOMPLISHED" : skipped ? "⏭ SKIPPED" : isOverdue(task) ? "▲ OVERDUE — RESCHEDULE" : "▸ NEW MISSION"}</span>
         <span>{classify(task.goal_name, task.source)}</span>
       </div>
       <h3>{task.title}</h3>
@@ -28,15 +36,15 @@ export default function MissionCard({ task, onChange, onError }) {
       </div>
       {task.notes && <p className="notes">{task.notes}</p>}
       <div className="actions">
-        {done ? (
-          <button className="ghost" onClick={run(api.reopen)}>REOPEN</button>
+        {closed ? (
+          <button className="ghost" disabled={busy} onClick={run(api.reopen)}>REOPEN</button>
         ) : (
           <>
-            <HoldButton onComplete={run(api.complete)} />
-            <button className="ghost" onClick={run(api.skip)}>LATER</button>
+            <HoldButton disabled={busy} onComplete={run(api.complete)} />
+            <button className="ghost" disabled={busy} onClick={run(api.skip)}>SKIP</button>
           </>
         )}
-        <button className="ghost danger" aria-label="Delete" onClick={run(api.delTask)}>✕</button>
+        <button className="ghost danger" disabled={busy} aria-label="Delete" onClick={run(api.delTask)}>✕</button>
       </div>
     </article>
   );
