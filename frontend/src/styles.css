@@ -80,3 +80,4 @@ label { display: block; font-size: 11px; color: var(--muted); margin-top: 10px; 
 .scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 3px, #00e5ff08 3px 4px); }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.card.skipped { opacity: .6; border-color: #263b49; }
